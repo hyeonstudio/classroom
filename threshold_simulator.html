@@ -271,7 +271,9 @@ $('miniB').onclick=()=>{miniT=[0,2,2,3,4];miniBuild();};
 
 /* ---------- 공통: 군중 그리드 ---------- */
 function drawCrowd(c,thr,cur){
-  const [g,w,h]=cv(c);const N=thr.length;const cols=N>=50?20:Math.min(N,11);const rows=Math.ceil(N/cols);const cw=w/cols,ch=Math.min(h/rows,cw*1.1);
+  const N=thr.length;const cols=N>=50?20:Math.min(N,11);const rows=Math.ceil(N/cols);
+  c.setAttribute('height',Math.round(rows*Math.min(c.clientWidth/cols*0.95,60)));
+  const [g,w,h]=cv(c);const cw=w/cols,ch=h/rows;
   for(let i=0;i<N;i++){const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;const on=i<cur;
     g.fillStyle=on?RED:'#e2e8f0';g.beginPath();g.roundRect(x+3,y+3,cw-6,ch-6,8);g.fill();
     g.fillStyle=on?'#fff':'#475569';g.font=`700 ${Math.min(15,cw/2.6)}px 맑은 고딕`;g.textAlign='center';g.textBaseline='middle';g.fillText(thr[i],x+cw/2,y+ch/2);}
