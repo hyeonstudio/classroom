@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>재현 키트 모델 | 공공데이터로 보는 도시 순위-규모 법칙</title>
+<style>
+:root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f6f8fb;--acc:#0f766e;--acc2:#2563eb;--red:#e11d48;--grn:#16a34a;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"맑은 고딕","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:15.5px}
+header{background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;padding:26px 28px 22px}
+header .tag{font-size:13px;opacity:.85}
+header h1{margin:4px 0 6px;font-size:27px}
+header p{margin:0;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--sub);font-size:13.5px;padding:5px 10px;border-radius:999px}
+nav a:hover{background:#f0fdfa;color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:22px;scroll-margin-top:60px}
+.step{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:2px 11px;margin-bottom:6px}
+h2{margin:2px 0 10px;font-size:21px}
+h3{font-size:16.5px;margin:16px 0 6px}
+.key{background:#f0fdfa;border-left:4px solid var(--acc);padding:11px 15px;border-radius:8px;margin:12px 0}
+.warn{background:#fff7ed;border-left:4px solid #f97316;padding:11px 15px;border-radius:8px;margin:12px 0}
+.ask{background:#eff6ff;border-left:4px solid var(--acc2);padding:11px 15px;border-radius:8px;margin:12px 0}
+.ask b:first-child{color:var(--acc2)}
+canvas{width:100%;display:block;touch-action:manipulation}
+button{font:inherit;font-size:14px;padding:7px 13px;border-radius:8px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+button.main,button.sel{background:var(--acc);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-right:14px;cursor:pointer}
+.small{font-size:13px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+th{background:#f1f5f9}
+td.l{text-align:left}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.scroll table{margin:0}
+.scroll th{position:sticky;top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.row{grid-template-columns:1fr}}
+.tip{min-height:24px;font-size:14px;color:var(--acc);font-weight:700;margin-top:4px}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin:8px 0}
+.stat div{background:#f8fafc;border-radius:10px;padding:8px 14px}
+.stat span{display:block;font-size:12.5px;color:var(--sub)}
+.stat b{font-size:22px;color:var(--acc)}
+textarea{width:100%;font:13.5px/1.5 Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+.make{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:860px){.make{grid-template-columns:1fr 1fr}}
+.make div{border:2px dashed #5eead4;border-radius:12px;padding:12px;text-align:center;background:#f7fefd}
+.make div b{display:block;font-size:16px;color:var(--acc);margin-bottom:4px}
+footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">사고력 심화와 토론 · 재현 키트 모델 (공공데이터 그래프) · 『세상물정의 물리학』 1-8 「서울이 서울인 이유」</div>
+  <h1>서울은 왜 이렇게 클까? 도시 크기에도 규칙이 있을까?</h1>
+  <p>우리나라 83개 시의 실제 인구 데이터로 그래프를 그려, 물리학자가 찾은 '순위-규모 법칙'을 직접 확인해 보자.</p>
+</header>
+<nav>
+  <a href="#s0">0 질문</a><a href="#s1">1 데이터</a><a href="#s2">2 막대그래프</a><a href="#s3">3 로그 그래프</a><a href="#s4">4 법칙과 비교</a><a href="#s5">5 내 데이터로</a><a href="#s6">6 너희가 만들 것</a>
+</nav>
+<main>
+
+<section id="s0">
+  <span class="step">0단계</span>
+  <h2>질문: 도시의 크기는 제멋대로일까?</h2>
+  <p>우리나라에서 가장 큰 도시는 서울, 두 번째는 부산이다. 그렇다면 <b>1등 도시와 2등, 3등, … 80등 도시의 크기 사이에 어떤 규칙이 있을까?</b></p>
+  <p>언어학자 지프(Zipf)는 많은 나라에서 이런 규칙을 발견했다.</p>
+  <div class="key"><b>순위-규모 법칙(지프의 법칙)</b><br>2등 도시는 1등의 약 1/2, 3등은 약 1/3, 10등은 약 1/10 크기다.<br>즉 <b>도시 인구 × 순위 ≈ 일정</b>하다.</div>
+  <p>『세상물정의 물리학』 1-8 챕터는 이런 규칙이 도시가 커지는 방식(큰 도시가 사람을 더 끌어당기는 구조)에서 나온다고 설명한다. 정말 그런지 실제 데이터로 확인해 보자.</p>
+</section>
+
+<section id="s1">
+  <span class="step">1단계</span>
+  <h2>데이터: 어디서 왔는지부터 확인하기</h2>
+  <p>공공데이터 그래프의 첫걸음은 <b>출처 확인</b>이다. 이 페이지는 아래 데이터를 쓴다.</p>
+  <table>
+    <tr><th>무엇</th><td class="l">대한민국 시(특별시·광역시·특별자치시·시) 83곳의 인구 (군은 제외)</td></tr>
+    <tr><th>기준 시점</th><td class="l">2026년 8월</td></tr>
+    <tr><th>가져온 곳</th><td class="l">위키백과 「대한민국의 인구순 도시 목록」(2026년 11월 28일 판)</td></tr>
+    <tr><th>원래 자료</th><td class="l">정부 인구 통계. 직접 확인하려면 행정안전부 주민등록 인구통계(jumin.mois.go.kr)나 국가통계포털 KOSIS(kosis.kr)</td></tr>
+  </table>
+  <div class="warn"><b>생각해 보기</b> 위키백과는 누군가 정부 통계를 옮겨 정리한 <b>2차 자료</b>다. 너희가 발표에 쓸 때는 원래 자료(정부 통계 사이트)에서 숫자 몇 개를 직접 확인해 보자. 다르면 왜 다를까(기준 날짜, 집계 방식)?</div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>순위</th><th>도시</th><th>인구(명)</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="s2">
+  <span class="step">2단계</span>
+  <h2>보통 그래프로 그려 보기</h2>
+  <p>순위대로 막대를 세웠다. 막대를 누르면 도시 이름과 인구가 나온다.</p>
+  <canvas id="bar" height="300"></canvas>
+  <div class="tip" id="barTip"></div>
+  <div class="ask"><b>관찰하기</b> 서울 막대는 다른 도시와 비교해 어떤가? 30등 아래 도시들은 서로 구별이 되나? 이 그래프로 '규칙'을 찾기 쉬운가?</div>
+  <div class="key">보통 그래프에서는 큰 값 하나(서울)가 화면을 다 차지해서 작은 도시들이 바닥에 깔린다. 물리학자들은 이럴 때 <b>로그 그래프</b>를 쓴다.</div>
+</section>
+
+<section id="s3">
+  <span class="step">3단계</span>
+  <h2>로그 그래프: 물리학자의 도구</h2>
+  <div class="row">
+    <div>
+      <p><b>로그 눈금</b>은 한 칸 갈 때마다 값이 <b>10배</b>씩 커지는 눈금이다. 1 → 10 → 100처럼. 그래서 아주 큰 값과 작은 값을 한 화면에 함께 볼 수 있다.</p>
+      <p>아래에서 가로축(순위)과 세로축(인구)을 각각 로그 눈금으로 바꿔 보자.</p>
+      <label class="chk"><input type="checkbox" id="lx"> 가로축(순위) 로그</label>
+      <label class="chk"><input type="checkbox" id="ly"> 세로축(인구) 로그</label>
+      <div class="ask"><b>해 보기</b> 둘 다 켜면 점들이 어떤 모양으로 늘어서나? 하나만 켰을 때와 비교해 보자.</div>
+    </div>
+    <div>
+      <canvas id="sc" height="340"></canvas>
+      <div class="tip" id="scTip">점을 누르면 도시 이름이 나온다.</div>
+    </div>
+  </div>
+  <div class="key">두 축을 모두 로그로 바꿨을 때 점들이 <b>거의 직선</b>으로 늘어서면, 순위와 인구 사이에 '거듭제곱 법칙'이라는 규칙이 있다는 뜻이다. 물리학에서 지진의 크기, 별의 밝기 같은 자연 현상에서도 자주 나오는 모양이다.</div>
+</section>
+
+<section id="s4">
+  <span class="step">4단계</span>
+  <h2>지프의 법칙과 비교하기</h2>
+  <p>로그-로그 그래프에서 점들에 가장 잘 맞는 직선을 컴퓨터가 계산했다. <b>기울기</b>가 -1에 가까우면 지프의 법칙(인구 × 순위 ≈ 일정)과 잘 맞는다.</p>
+  <label class="chk"><input type="checkbox" id="zipf" checked> 지프 예측선 보기 (1등 인구 ÷ 순위)</label>
+  <label class="chk"><input type="checkbox" id="fit" checked> 가장 잘 맞는 직선 보기</label>
+  <label class="chk"><input type="checkbox" id="noSeoul"> 서울을 빼고 다시 계산</label>
+  <canvas id="zc" height="360"></canvas>
+  <div class="tip" id="zTip"></div>
+  <div class="stat">
+    <div><span>직선의 기울기</span><b id="slope"></b></div>
+    <div><span>직선이 설명하는 정도(결정계수, 1에 가까울수록 잘 맞음)</span><b id="r2"></b></div>
+  </div>
+  <h3>상위 5개 도시: 법칙의 예측과 실제</h3>
+  <table id="top"><thead><tr><th>순위</th><th>도시</th><th>실제 인구</th><th>지프 예측 (1등 ÷ 순위)</th><th>실제 ÷ 예측</th></tr></thead><tbody></tbody></table>
+  <div class="ask"><b>해석하기</b>
+    <ol style="margin:6px 0 0">
+      <li>기울기는 -1과 비교해 어떤가? 우리나라 도시는 지프의 법칙을 잘 따른다고 할 수 있나?</li>
+      <li>표에서 부산은 예측보다 큰가, 작은가? 서울이 '너무 큰' 것일까, 부산이 '너무 작은' 것일까?</li>
+      <li>[서울을 빼고 다시 계산]을 켜면 기울기와 결정계수가 어떻게 바뀌나?</li>
+    </ol>
+  </div>
+  <div class="key"><b>사회과학으로 이어지는 질문</b> 1등 도시가 법칙보다 훨씬 큰 나라를 '종주도시형'이라고 한다. 우리나라는 수도권에 인구의 절반이 산다. 이 집중은 자연스러운 법칙의 결과일까, 정책·일자리·교육 같은 사회적 선택의 결과일까? 물리학의 그래프는 '얼마나'를 보여 주고, 사회과학은 '왜'를 묻는다.</div>
+</section>
+
+<section id="s5">
+  <span class="step">5단계</span>
+  <h2>내 데이터로 그려 보기</h2>
+  <p>공공데이터 사이트에서 받은 숫자를 붙여 넣으면 같은 방식으로 그려 준다. 엑셀이나 구글 시트에서 열을 복사해 붙여 넣어도 된다.</p>
+  <div class="btns"><button id="m1" class="sel">순위-크기 그래프 (이름, 값)</button><button id="m2">두 변수 관계 (이름, x값, y값)</button></div>
+  <p class="small" id="mHelp"></p>
+  <textarea id="ta" rows="7"></textarea>
+  <div class="btns">
+    <button class="main" id="draw">그리기</button>
+    <label class="chk"><input type="checkbox" id="ulx"> 가로축 로그</label>
+    <label class="chk"><input type="checkbox" id="uly"> 세로축 로그</label>
+    <label class="chk"><input type="checkbox" id="ufit" checked> 맞는 직선</label>
+  </div>
+  <canvas id="uc" height="340"></canvas>
+  <div class="tip" id="uTip"></div>
+  <div class="stat"><div><span>데이터 개수</span><b id="un">-</b></div><div><span>직선의 기울기</span><b id="us">-</b></div><div><span>상관계수 (-1 ~ 1)</span><b id="ur">-</b></div></div>
+  <div class="warn"><b>주의</b> 상관계수가 크다고 원인과 결과 관계라는 뜻은 아니다. 두 값이 함께 움직이는 다른 이유(제3의 변수)가 있는지 생각하자.</div>
+</section>
+
+<section id="s6">
+  <span class="step">6단계</span>
+  <h2>이제 너희 차례: 공공데이터 재현에 들어갈 네 가지</h2>
+  <p>지금 본 페이지가 공공데이터로 만든 '재현 키트'의 예다. 너희 모둠도 챕터에서 물리학자가 보여 준 그래프나 주장 하나를 골라 실제 데이터로 다시 그려 본다.</p>
+  <div class="make">
+    <div><b>① 질문</b>책의 어떤 주장을 확인하나<br><span class="small">예: 도시 크기에 규칙이 있다</span></div>
+    <div><b>② 데이터와 출처</b>어디서 받은 어떤 숫자인가<br><span class="small">예: 시별 인구, 2026년 8월</span></div>
+    <div><b>③ 그래프</b>어떤 그래프로 보여 주나<br><span class="small">예: 로그-로그 순위 그래프</span></div>
+    <div><b>④ 해석과 한계</b>무엇을 보여 주고 무엇을 놓치나<br><span class="small">예: '왜' 서울에 모이는지는 안 보인다</span></div>
+  </div>
+  <h3>공공데이터를 찾을 수 있는 곳</h3>
+  <table>
+    <tr><th>사이트</th><th>이런 데이터</th></tr>
+    <tr><td>국가통계포털 KOSIS (kosis.kr)</td><td class="l">인구, 가구, 소득, 사교육비, 출생·사망 등 거의 모든 국가 통계</td></tr>
+    <tr><td>공공데이터포털 (data.go.kr)</td><td class="l">교통, 감염병, 시설 위치 등 기관별 원자료 파일</td></tr>
+    <tr><td>행정안전부 주민등록 인구통계 (jumin.mois.go.kr)</td><td class="l">시군구·동별 인구와 세대</td></tr>
+    <tr><td>중앙선거관리위원회 선거통계시스템 (info.nec.go.kr)</td><td class="l">지역별 투표율, 득표율</td></tr>
+    <tr><td>교육통계서비스 (kess.kedi.re.kr)</td><td class="l">학교 수, 학생 수, 진학률</td></tr>
+  </table>
+</section>
+
+<footer>데이터: 위키백과 「대한민국의 인구순 도시 목록」(2026년 8월 인구, 2026년 11월 28일 판) · 참고: Zipf, G. K. (1949). <i>Human Behavior and the Principle of Least Effort</i>. · 김범준, 『세상물정의 물리학』(동아시아, 2015)</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const RAW=`서울특별시,9315066
+부산광역시,3235362
+인천광역시,3093590
+대구광역시,2363643
+대전광역시,1469299
+광주광역시,1431903
+수원특례시,1224274
+용인특례시,1112301
+울산광역시,1103509
+고양특례시,1071053
+화성특례시,1055965
+창원특례시,1020917
+성남시,917204
+청주시,877691
+부천시,785467
+남양주시,737344
+천안시,666442
+평택시,659985
+안산시,656929
+전주시,635651
+안양시,569142
+김해시,555215
+시흥시,554079
+파주시,552607
+김포시,509913
+포항시,495590
+의정부시,470434
+광주시,416516
+구미시,410862
+세종특별자치시,392471
+원주시,368903
+아산시,364270
+양산시,363715
+진주시,345708
+하남시,329921
+양주시,308192
+광명시,306541
+춘천시,290871
+경산시,286015
+순천시,279049
+여수시,270854
+익산시,268001
+오산시,266591
+경주시,258922
+군산시,258047
+군포시,254678
+거제시,246252
+이천시,238950
+안성시,214740
+충주시,213090
+강릉시,210394
+목포시,206933
+구리시,189927
+서산시,176379
+당진시,168955
+의왕시,167659
+안동시,159412
+포천시,157723
+광양시,157621
+김천시,139145
+제천시,131477
+통영시,127984
+여주시,120085
+논산시,119707
+나주시,113293
+사천시,111184
+공주시,108333
+정읍시,106706
+영주시,103818
+밀양시,103228
+영천시,100353
+보령시,99088
+상주시,95473
+동두천시,90533
+속초시,87801
+동해시,87306
+과천시,81370
+김제시,79733
+남원시,78097
+문경시,68212
+삼척시,65939
+태백시,41494
+계룡시,40854`;
+const CITIES=RAW.trim().split('\n').map(l=>{const[n,v]=l.split(',');return{name:n,pop:+v};}).sort((a,b)=>b.pop-a.pop).map((c,i)=>({...c,rank:i+1}));
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function cv(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=+c.getAttribute('height');c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h];}
+const L10=Math.log10;
+function regress(xs,ys){const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2;}const b=sxy/sxx,a=my-b*mx,r=sxy/Math.sqrt(sxx*syy);return{a,b,r,r2:r*r};}
+
+/* 1단계 표 */
+$('tbl').querySelector('tbody').innerHTML=CITIES.map(c=>`<tr><td>${c.rank}</td><td class="l">${c.name}</td><td>${fmt(c.pop)}</td></tr>`).join('');
+
+/* 공통 산점도 그리기 */
+function nice(v){return Math.abs(v)>=1e4?(v/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만':v.toLocaleString('ko-KR',{maximumFractionDigits:2});}
+const sig=v=>Number(v.toPrecision(3)).toLocaleString('ko-KR',{maximumFractionDigits:3});
+function plot(c,pts,o){
+  const [g,w,h]=cv(c);const Lm=62,B=40,T=12,R=14;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const tx=v=>o.logx?L10(v):v, ty=v=>o.logy?L10(v):v;
+  let x0=Math.min(...xs.map(tx)),x1=Math.max(...xs.map(tx)),y0=Math.min(...ys.map(ty)),y1=Math.max(...ys.map(ty));
+  if(!o.logx){x0=Math.min(0,x0);x1+= (x1-x0)*0.04;} if(!o.logy){y0=Math.min(0,y0);y1+=(y1-y0)*0.06;}
+  if(o.logx){x0=Math.floor(x0);x1=Math.ceil(x1);} if(o.logy){y0=Math.floor(y0);y1=Math.ceil(y1);}
+  if(x1===x0)x1=x0+1; if(y1===y0)y1=y0+1;
+  const px=v=>Lm+(w-Lm-R)*(tx(v)-x0)/(x1-x0), py=v=>h-B-(h-B-T)*(ty(v)-y0)/(y1-y0);
+  g.font='11.5px 맑은 고딕';g.strokeStyle='#eef2f7';g.fillStyle='#6b7280';
+  const ticks=(lo,hi,log)=>{const t=[];if(log){for(let e=lo;e<=hi;e++)t.push(10**e);}else{const step=niceStep((hi-lo)/5);for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)t.push(v);}return t;};
+  ticks(x0,x1,o.logx).forEach(v=>{const X=px(v);g.beginPath();g.moveTo(X,T);g.lineTo(X,h-B);g.stroke();g.textAlign='center';g.textBaseline='top';g.fillText(nice(v),X,h-B+4);});
+  ticks(y0,y1,o.logy).forEach(v=>{const Y=py(v);g.beginPath();g.moveTo(Lm,Y);g.lineTo(w-R,Y);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(nice(v),Lm-5,Y);});
+  g.strokeStyle='#cbd5e1';g.beginPath();g.moveTo(Lm,T);g.lineTo(Lm,h-B);g.lineTo(w-R,h-B);g.stroke();
+  g.fillStyle='#374151';g.textAlign='center';g.textBaseline='top';g.fillText(o.xl+(o.logx?' (로그)':''),(Lm+w-R)/2,h-B+20);
+  g.save();g.translate(12,(h-B+T)/2);g.rotate(-Math.PI/2);g.fillText(o.yl+(o.logy?' (로그)':''),0,0);g.restore();
+  g.save();g.beginPath();g.rect(Lm,T,w-Lm-R,h-B-T);g.clip();
+  (o.lines||[]).forEach(ln=>{g.strokeStyle=ln.color;g.lineWidth=2;g.setLineDash(ln.dash||[]);g.beginPath();const N=60;for(let i=0;i<=N;i++){const xv=o.logx?10**(x0+(x1-x0)*i/N):x0+(x1-x0)*i/N;const yv=ln.f(xv);if(!(yv>0)&&o.logy)continue;const X=px(xv),Y=py(yv);i?g.lineTo(X,Y):g.moveTo(X,Y);}g.stroke();g.setLineDash([]);});
+  pts.forEach(p=>{g.fillStyle=p.hl?'#e11d48':(p.dim?'#cbd5e1':'#0f766e');g.beginPath();g.arc(px(p.x),py(p.y),p.hl?5.5:4,0,7);g.fill();});
+  g.restore();
+  (o.labels||[]).forEach(p=>{g.fillStyle='#111827';g.font='700 12px 맑은 고딕';g.textAlign='left';g.textBaseline='bottom';g.fillText(p.label,px(p.x)+6,py(p.y)-4);});
+  c._pick=(mx,my)=>{let best=null,bd=1e9;pts.forEach(p=>{const d=(px(p.x)-mx)**2+(py(p.y)-my)**2;if(d<bd){bd=d;best=p;}});return bd<400?best:null;};
+}
+function niceStep(raw){const p=10**Math.floor(L10(raw));const m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function pickable(c,tipEl,fmtf){c.addEventListener('click',e=>{const r=c.getBoundingClientRect();const p=c._pick&&c._pick(e.clientX-r.left,e.clientY-r.top);if(p)tipEl.textContent=fmtf(p);});}
+
+/* 2단계 막대 */
+function drawBar(){
+  const c=$('bar');const [g,w,h]=cv(c);const Lm=62,B=30,T=10,R=8;const max=CITIES[0].pop;const bw=(w-Lm-R)/CITIES.length;
+  g.font='11.5px 맑은 고딕';g.fillStyle='#6b7280';g.strokeStyle='#eef2f7';
+  for(let v=0;v<=1e7;v+=2e6){const Y=h-B-(h-B-T)*v/1e7;g.beginPath();g.moveTo(Lm,Y);g.lineTo(w-R,Y);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(nice(v)||'0',Lm-5,Y);}
+  CITIES.forEach((ct,i)=>{const bh=(h-B-T)*ct.pop/1e7;g.fillStyle=i===0?'#e11d48':'#0f766e';g.fillRect(Lm+i*bw+0.5,h-B-bh,Math.max(1,bw-1),bh);});
+  g.fillStyle='#374151';g.textAlign='center';g.textBaseline='top';
+  [1,10,20,30,40,50,60,70,83].forEach(r=>g.fillText(r+'등',Lm+(r-0.5)*bw,h-B+4));
+  c._pick=(mx)=>{const i=Math.floor((mx-Lm)/bw);return CITIES[i]||null;};
+}
+pickable($('bar'),$('barTip'),p=>`${p.rank}등 ${p.name}: ${fmt(p.pop)}명`);
+
+/* 3단계 */
+function drawSc(){
+  const pts=CITIES.map(c=>({x:c.rank,y:c.pop,label:c.name,rank:c.rank}));
+  plot($('sc'),pts,{logx:$('lx').checked,logy:$('ly').checked,xl:'순위',yl:'인구(명)'});
+}
+pickable($('sc'),$('scTip'),p=>`${p.rank}등 ${p.label}: ${fmt(p.y)}명`);
+['lx','ly'].forEach(id=>$(id).addEventListener('change',drawSc));
+
+/* 4단계 */
+function drawZ(){
+  const ex=$('noSeoul').checked;
+  const list=(ex?CITIES.slice(1):CITIES).map((c,i)=>({...c,r:i+1}));
+  const P1=list[0].pop;
+  const fit=regress(list.map(c=>L10(c.r)),list.map(c=>L10(c.pop)));
+  const pts=list.map(c=>({x:c.r,y:c.pop,label:c.name,rank:c.r,hl:c.r===1}));
+  const lines=[];
+  if($('zipf').checked)lines.push({color:'#e11d48',dash:[6,4],f:x=>P1/x});
+  if($('fit').checked)lines.push({color:'#2563eb',f:x=>10**(fit.a+fit.b*L10(x))});
+  plot($('zc'),pts,{logx:true,logy:true,xl:'순위'+(ex?' (서울 제외)':''),yl:'인구(명)',lines,labels:pts.slice(0,3)});
+  $('slope').textContent=fit.b.toFixed(2);$('r2').textContent=fit.r2.toFixed(3);
+  $('zTip').innerHTML=`<span style="color:#e11d48">빨간 점선</span>: 지프 예측(1등 ÷ 순위) · <span style="color:#2563eb">파란 선</span>: 데이터에 가장 잘 맞는 직선 · 점을 누르면 이름이 나온다.`;
+  $('top').querySelector('tbody').innerHTML=list.slice(0,5).map(c=>`<tr><td>${c.r}</td><td class="l">${c.name}</td><td>${fmt(c.pop)}</td><td>${fmt(P1/c.r)}</td><td>${(c.pop/(P1/c.r)).toFixed(2)}</td></tr>`).join('');
+}
+pickable($('zc'),$('zTip'),p=>`${p.rank}등 ${p.label}: ${fmt(p.y)}명`);
+['zipf','fit','noSeoul'].forEach(id=>$(id).addEventListener('change',drawZ));
+
+/* 5단계 */
+let mode=1;
+const SAMPLE1=`서울특별시,9315066
+부산광역시,3235362
+인천광역시,3093590
+대구광역시,2363643
+대전광역시,1469299
+광주광역시,1431903
+울산광역시,1103509
+세종특별자치시,392471`;
+const SAMPLE2=`(예시 형식) 이름,x값,y값
+가,1,2
+나,2,3.9
+다,3,6.2
+라,4,7.8
+마,5,10.1`;
+function setMode(m){mode=m;$('m1').classList.toggle('sel',m===1);$('m2').classList.toggle('sel',m===2);
+  $('mHelp').textContent=m===1?'한 줄에 "이름, 값". 값이 큰 순서로 순위를 매겨 그린다. 예시는 특별시·광역시·특별자치시 8곳이다.':'한 줄에 "이름, x값, y값". 예: 지역, 1인당 소득, 사교육비. 아래 예시 숫자는 형식을 보여 주는 가짜 데이터다.';
+  $('ta').value=m===1?SAMPLE1:SAMPLE2;drawU();}
+function parse(){
+  return $('ta').value.split('\n').map(l=>l.split(/[,\t]/).map(s=>s.trim())).filter(a=>a.length>=(mode===1?2:3))
+    .map(a=>mode===1?{label:a[0],v:parseFloat(a[1].replace(/,/g,''))}:{label:a[0],x:parseFloat(a[1]),y:parseFloat(a[2])})
+    .filter(p=>mode===1?isFinite(p.v):(isFinite(p.x)&&isFinite(p.y)));
+}
+function drawU(){
+  let rows=parse();const lx=$('ulx').checked,ly=$('uly').checked;
+  let pts;
+  if(mode===1){rows.sort((a,b)=>b.v-a.v);pts=rows.map((r,i)=>({x:i+1,y:r.v,label:r.label}));}
+  else pts=rows.map(r=>({x:r.x,y:r.y,label:r.label}));
+  if(lx)pts=pts.filter(p=>p.x>0); if(ly)pts=pts.filter(p=>p.y>0);
+  $('un').textContent=pts.length;
+  if(pts.length<2){const [g,w,h]=cv($('uc'));g.fillStyle='#6b7280';g.font='14px 맑은 고딕';g.fillText('데이터가 2개 이상 필요하다.',20,30);$('us').textContent='-';$('ur').textContent='-';return;}
+  const X=pts.map(p=>lx?L10(p.x):p.x),Y=pts.map(p=>ly?L10(p.y):p.y);const f=regress(X,Y);
+  const lines=$('ufit').checked&&isFinite(f.b)?[{color:'#2563eb',f:x=>{const t=f.a+f.b*(lx?L10(x):x);return ly?10**t:t;}}]:[];
+  plot($('uc'),pts,{logx:lx,logy:ly,xl:mode===1?'순위':'x값',yl:mode===1?'값':'y값',lines});
+  $('us').textContent=isFinite(f.b)?sig(f.b):'-';$('ur').textContent=isFinite(f.r)?f.r.toFixed(3):'-';
+}
+pickable($('uc'),$('uTip'),p=>`${p.label}: x=${p.x.toLocaleString('ko-KR')}, y=${p.y.toLocaleString('ko-KR')}`);
+$('m1').onclick=()=>setMode(1);$('m2').onclick=()=>setMode(2);$('draw').onclick=drawU;
+['ulx','uly','ufit'].forEach(id=>$(id).addEventListener('change',drawU));
+
+/* 목차 스크롤 */
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+function all(){drawBar();drawSc();drawZ();drawU();}
+setMode(1);all();
+window.addEventListener('resize',all);
+</script>
+</body>
+</html>
