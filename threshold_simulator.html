@@ -54,6 +54,7 @@ td.l{text-align:left}
 .stat span{display:block;font-size:12.5px;color:var(--sub)}
 .legend{font-size:12.5px;color:var(--sub)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin:0 4px 0 10px}
+.histwrap{position:sticky;top:44px;z-index:4;background:#fff;padding:8px 0 6px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .vcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .vcard b{color:var(--acc)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -114,11 +115,12 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
   <span class="step">2단계</span>
   <h2>한 사람의 차이: 100명으로 해 보기</h2>
   <p>그라노베터가 실제로 든 예다. 광장에 100명이 있고, 문턱값이 <b>0명, 1명, 2명, … 99명</b>으로 한 명씩 다르다. 칸 하나가 한 사람이고, 칸 안의 숫자가 그 사람의 문턱값이다.</p>
-  <div class="tabs"><button id="s2a" class="sel">집단 ① 원래 그대로</button><button id="s2b">집단 ② 문턱값 1명인 사람을 2명으로</button></div>
+  <div class="tabs"><button id="s2a" class="sel">집단 ①: 문턱값 1명인 사람 1명</button><button id="s2b">집단 ②: 문턱값 1명인 사람 0명 (그 사람이 2명으로 바뀜)</button></div>
   <canvas id="c2" height="300"></canvas>
   <div class="stat"><div><span>회차</span><b id="s2r" style="font-size:22px">0</b></div><div><span>참여자</span><b class="big" id="s2n">0명</b></div><div><span>상태</span><b id="s2s">대기</b></div></div>
   <div class="btns"><button class="main" id="s2run">▶ 실행</button><button id="s2step">한 회차씩</button><button id="s2reset">처음으로</button></div>
-  <div class="ask"><b>생각해 보기</b> 두 집단을 각각 실행해 보자. 99명은 완전히 같고 딱 한 사람만 조금 더 신중해졌다. 결과는 어떻게 다른가?</div>
+  <table><tr><th></th><th>문턱값 0명</th><th>문턱값 1명</th><th>문턱값 2명</th><th>문턱값 3~99명</th></tr><tr><td>집단 ①</td><td>1명</td><td><b>1명</b></td><td>1명</td><td>한 명씩</td></tr><tr><td>집단 ②</td><td>1명</td><td><b>0명</b></td><td><b>2명</b></td><td>한 명씩 (같음)</td></tr></table>
+  <div class="ask"><b>생각해 보기</b> 두 집단을 각각 실행해 보자. 99명은 완전히 같고, 문턱값 1명이던 딱 한 사람만 2명으로 조금 더 신중해졌다. 결과는 어떻게 다른가?</div>
   <div class="key"><b>이 장면의 메시지</b><br>다음 날 신문에 집단 ①은 "100명이 난동", 집단 ②는 "한 명이 소란"으로 실린다. 결과만 보고 "①이 훨씬 과격한 사람들이었다"고 판단하면 틀린다. 두 집단은 거의 똑같은 사람들이다.</div>
 </section>
 
@@ -127,6 +129,11 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
   <span class="step">3단계</span>
   <h2>개입 변수: 무엇을 바꾸면 결과가 달라질까?</h2>
   <p>현실의 사람들은 0, 1, 2, …처럼 깔끔하게 줄 서 있지 않다. 그래서 문턱값을 무작위로 정하되, 아래 <b>세 가지 변수</b>로 집단의 성격을 조절한다(100명 기준).</p>
+  <div class="histwrap">
+    <h3 style="margin:0 0 4px">문턱값 분포 <span class="small" style="font-weight:400">(막대 하나 = 그 문턱값을 가진 사람 수)</span></h3>
+    <canvas id="c3h" height="150"></canvas>
+    <div class="legend"><span class="sw" style="background:#e11d48"></span>참여함 <span class="sw" style="background:#64748b"></span>아직 안 함 · 참여자 <b id="s3n2" style="color:#e11d48">0명</b></div>
+  </div>
   <div class="row3">
     <div>
       <div class="vcard"><b>① 평균 문턱값</b><br><span class="small">사람들이 평균적으로 얼마나 신중한가. 올리면 다들 더 많이 기다린다.</span>
@@ -138,10 +145,7 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
       <label class="small" style="font-weight:400">무작위 번호 <input type="number" id="i3seed" value="7" min="1" max="9999" style="width:80px"> (같은 번호면 같은 집단)</label>
     </div>
     <div>
-      <h3 style="margin-top:0">문턱값 분포 (막대 하나 = 그 문턱값을 가진 사람 수)</h3>
-      <canvas id="c3h" height="170"></canvas>
-      <div class="legend"><span class="sw" style="background:#e11d48"></span>참여함 <span class="sw" style="background:#cbd5e1"></span>아직 안 함</div>
-      <div class="btns"><button class="main" id="s3run">▶ 실행</button><button id="s3reset">처음으로</button></div>
+      <div class="btns" style="margin-top:0"><button class="main" id="s3run">▶ 실행</button><button id="s3reset">처음으로</button></div>
       <div class="stat"><div><span>회차</span><b id="s3r" style="font-size:22px">0</b></div><div><span>참여자</span><b class="big" id="s3n">0명</b></div><div><span>상태</span><b id="s3s">대기</b></div></div>
       <canvas id="c3l" height="150"></canvas>
     </div>
@@ -271,7 +275,7 @@ $('miniB').onclick=()=>{miniT=[0,2,2,3,4];miniBuild();};
 
 /* ---------- 공통: 군중 그리드 ---------- */
 function drawCrowd(c,thr,cur){
-  const N=thr.length;const cols=N>=50?20:Math.min(N,11);const rows=Math.ceil(N/cols);
+  const N=thr.length;const cols=N>=50?(c.clientWidth<600?10:20):Math.min(N,11);const rows=Math.ceil(N/cols);
   c.setAttribute('height',Math.round(rows*Math.min(c.clientWidth/cols*0.95,60)));
   const [g,w,h]=cv(c);const cw=w/cols,ch=h/rows;
   for(let i=0;i<N;i++){const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;const on=i<cur;
@@ -338,16 +342,16 @@ function s3gen(){
 function s3draw(){
   const cur=h3[k3];
   // 분포 막대: 문턱값별 인원, 참여한 사람은 빨강
-  const [g,w,h]=cv($('c3h'));const L=30,B=22,T=6;const max=Math.max(...p3)+1;const M=Math.max(60,max);
+  const [g,w,h]=cv($('c3h'));const L=30,B=34,T=6;const max=Math.max(...p3)+1;const M=Math.max(60,max);
   const cnt=new Array(M+1).fill(0),on=new Array(M+1).fill(0);p3.forEach((t,i)=>{cnt[t]++;if(i<cur)on[t]++;});
   const top=Math.max(4,...cnt);const bw=(w-L-6)/(M+1);
   g.strokeStyle='#cbd5e1';g.beginPath();g.moveTo(L,T);g.lineTo(L,h-B);g.lineTo(w-4,h-B);g.stroke();
   for(let t=0;t<=M;t++){if(!cnt[t])continue;const bh=(h-B-T)*cnt[t]/top,oh=(h-B-T)*on[t]/top;
-    g.fillStyle=GREY;g.fillRect(L+t*bw+0.5,h-B-bh,bw-1,bh);g.fillStyle=RED;g.fillRect(L+t*bw+0.5,h-B-oh,bw-1,oh);}
+    g.fillStyle='#64748b';g.fillRect(L+t*bw+0.5,h-B-bh,Math.max(1.5,bw-1),bh);g.fillStyle=RED;g.fillRect(L+t*bw+0.5,h-B-oh,Math.max(1.5,bw-1),oh);}
   g.fillStyle='#6b7280';g.font='11px 맑은 고딕';g.textAlign='center';g.textBaseline='top';
-  for(let t=0;t<=M;t+=10)g.fillText(t,L+t*bw+bw/2,h-B+3);g.textAlign='right';g.textBaseline='bottom';g.fillText('문턱값(명) →',w-4,h-B-3);g.textBaseline='top';
+  for(let t=0;t<=M;t+=10)g.fillText(t,L+t*bw+bw/2,h-B+3);g.textAlign='right';g.textBaseline='top';g.fillText('문턱값(명) →',w-4,h-B+17);
   g.textBaseline='middle';g.fillText(top+'명',L-3,T+6);g.fillText('0',L-3,h-B);
-  $('s3r').textContent=k3;$('s3n').textContent=cur+'명';$('s3s').textContent=stateText(cur,100,k3>=h3.length-1&&k3>0,k3>0);
+  $('s3r').textContent=k3;$('s3n').textContent=cur+'명';$('s3n2').textContent=cur+'명';$('s3s').textContent=stateText(cur,100,k3>=h3.length-1&&k3>0,k3>0);
   drawLine($('c3l'),h3.slice(0,k3+1),100);
 }
 ['i3mu','i3sd','i3s','i3seed'].forEach(id=>$(id).addEventListener('input',s3gen));
