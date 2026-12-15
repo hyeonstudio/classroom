@@ -337,7 +337,7 @@ function drawZ(){
   const lines=[];
   if($('zipf').checked)lines.push({color:'#e11d48',dash:[6,4],f:x=>P1/x});
   if($('fit').checked)lines.push({color:'#2563eb',f:x=>10**(fit.a+fit.b*L10(x))});
-  plot($('zc'),pts,{logx:true,logy:true,xl:'순위'+(ex?' (서울 제외)':''),yl:'인구(명)',lines,labels:pts.slice(0,3)});
+  plot($('zc'),pts,{logx:true,logy:true,xl:'순위'+(ex?' (서울 제외)':''),yl:'인구(명)',lines,labels:pts.slice(0,$('zc').clientWidth<600?2:3)});
   $('slope').textContent=fit.b.toFixed(2);$('r2').textContent=fit.r2.toFixed(3);
   $('zTip').innerHTML=`<span style="color:#e11d48">빨간 점선</span>: 지프 예측(1등 ÷ 순위) · <span style="color:#2563eb">파란 선</span>: 데이터에 가장 잘 맞는 직선 · 점을 누르면 이름이 나온다.`;
   $('top').querySelector('tbody').innerHTML=list.slice(0,5).map(c=>`<tr><td>${c.r}</td><td class="l">${c.name}</td><td>${fmt(c.pop)}</td><td>${fmt(P1/c.r)}</td><td>${(c.pop/(P1/c.r)).toFixed(2)}</td></tr>`).join('');
