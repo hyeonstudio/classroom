@@ -223,7 +223,6 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
 <section id="s7">
   <span class="step">7단계</span>
   <h2>이제 너희 차례: 재현 키트에 들어갈 네 가지</h2>
-  <p class="small">코드를 따라 만들어 보려면 핵심만 남긴 <a href="threshold_minimal.html">따라 만들기 최소판</a>부터 열어 보자. 코드 안에 1~4단계 순서가 적혀 있다.</p>
   <p>지금 본 페이지가 '재현 키트'의 예다. 너희 모둠도 자기 챕터에서 물리학자가 한 탐구 하나를 골라 이런 것을 만든다. 시뮬레이션이 아니라 공공데이터 그래프여도 된다.</p>
   <div class="make">
     <div><b>① 규칙</b>모형의 핵심 규칙을 한두 줄로<br><span class="small">예: 참여자 수 ≥ 문턱값이면 참여</span></div>
@@ -246,7 +245,8 @@ function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sq
 function cascade(thr){const h=[0];for(;;){const last=h[h.length-1];const c=thr.filter(t=>t<=last).length;if(c===last)break;h.push(c);}return h;}
 const F=(thr,x)=>thr.filter(t=>t<=x).length;
 function normalPop(N,mu,sd,s,seed){const r=mulberry32(seed);const t=[];for(let i=0;i<N;i++){if(i<s){t.push(0);continue;}let x=Math.round(mu+sd*gauss(r));t.push(Math.max(1,Math.min(N,x)));}return t.sort((a,b)=>a-b);}
-function cv(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=+c.getAttribute('height');c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return [g,w,h];}
+// 화면 높이는 처음 정한 값(data-h)으로 고정한다. canvas.height를 바꾸면 height 속성도 바뀌어, 휴대폰(픽셀 밀도 2~3배)에서 다시 그릴 때마다 그래프가 커지던 문제를 막는다.
+function cv(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=+(c.dataset.h||(c.dataset.h=c.getAttribute('height')));c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return [g,w,h];}
 function stateText(n,N,done,started){if(!started)return '대기';if(!done)return '번지는 중…';if(n>=N*0.9)return '멈춤 — 거의 모두 참여';if(n<=Math.max(2,N*0.05))return '멈춤 — 번지지 못함';return '멈춤 — 일부만 참여';}
 
 /* ---------- 1단계: 5명 ---------- */
@@ -277,7 +277,7 @@ $('miniB').onclick=()=>{miniT=[0,2,2,3,4];miniBuild();};
 /* ---------- 공통: 군중 그리드 ---------- */
 function drawCrowd(c,thr,cur){
   const N=thr.length;const cols=N>=50?(c.clientWidth<600?10:20):Math.min(N,11);const rows=Math.ceil(N/cols);
-  c.setAttribute('height',Math.round(rows*Math.min(c.clientWidth/cols*0.95,60)));
+  c.dataset.h=(Math.round(rows*Math.min(c.clientWidth/cols*0.95,60)));
   const [g,w,h]=cv(c);const cw=w/cols,ch=h/rows;
   for(let i=0;i<N;i++){const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;const on=i<cur;
     g.fillStyle=on?RED:'#e2e8f0';g.beginPath();if(g.roundRect)g.roundRect(x+3,y+3,cw-6,ch-6,8);else g.rect(x+3,y+3,cw-6,ch-6);g.fill(); // 옛 브라우저는 roundRect가 없어 네모로 그린다

@@ -276,7 +276,8 @@ const RAW=`서울특별시,9315066
 계룡시,40854`;
 const CITIES=RAW.trim().split('\n').map(l=>{const[n,v]=l.split(',');return{name:n,pop:+v};}).sort((a,b)=>b.pop-a.pop).map((c,i)=>({...c,rank:i+1}));
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
-function cv(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=+c.getAttribute('height');c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h];}
+// 화면 높이는 처음 정한 값(data-h)으로 고정한다. canvas.height를 바꾸면 height 속성도 바뀌어, 휴대폰(픽셀 밀도 2~3배)에서 다시 그릴 때마다 그래프가 커지던 문제를 막는다.
+function cv(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=+(c.dataset.h||(c.dataset.h=c.getAttribute('height')));c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,w,h];}
 const L10=Math.log10;
 function regress(xs,ys){const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2;}const b=sxy/sxx,a=my-b*mx,r=sxy/Math.sqrt(sxx*syy);return{a,b,r,r2:r*r};}
 
