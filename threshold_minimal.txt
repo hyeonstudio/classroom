@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>따라 만들기 최소판 | 그라노베터의 문턱값 모형</title>
+<!--
+  따라 만들기용 최소판.
+  견본(threshold_simulator.html)의 핵심만 남겼다. 아래 순서대로 한 단계씩 만들어 보자.
+    1단계  화면 만들기 (HTML): 슬라이더 3개, 버튼 1개, 결과 글, 그래프 칸
+    2단계  집단 만들기: 100명에게 문턱값을 하나씩 준다
+    3단계  규칙 돌리기: "참여자 수 ≥ 내 문턱값이면 참여"를 새로 오는 사람이 없을 때까지 반복
+    4단계  그래프 그리기: 회차별 참여자 수를 선으로 그린다
+-->
+<style>
+  body { font-family: "맑은 고딕", "Malgun Gothic", sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; line-height: 1.6; }
+  label { display: block; margin-top: 12px; font-weight: bold; }
+  input[type=range] { width: 100%; }
+  button { margin-top: 14px; padding: 8px 16px; font-size: 16px; }
+  canvas { width: 100%; border: 1px solid #ddd; margin-top: 12px; }
+  #result { font-size: 18px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ===== 1단계: 화면 만들기 ===== -->
+<h1>유행은 언제 번질까? (최소판)</h1>
+<p>규칙: 지금 참여한 사람 수 ≥ 내 문턱값 → 다음 회차에 나도 참여한다.</p>
+
+<label>평균 문턱값: <span id="meanText"></span>명</label>
+<input type="range" id="mean" min="5" max="50" value="25">
+
+<label>사람들이 제각각인 정도(표준편차): <span id="spreadText"></span></label>
+<input type="range" id="spread" min="1" max="30" value="10">
+
+<label>선동자 수(문턱값 0명): <span id="leaderText"></span>명</label>
+<input type="range" id="leaders" min="0" max="10" value="1">
+
+<button id="runButton">▶ 실행</button>
+<div id="result">버튼을 눌러 보자.</div>
+<canvas id="chart" width="600" height="300"></canvas>
+
+<script>
+const PEOPLE = 100;   // 광장에 모인 사람 수
+
+// ===== 2단계: 집단 만들기 =====
+// 정규분포를 따르는 무작위 수 하나 (평균 0, 표준편차 1)
+function randomNormal() {
+  const u = 1 - Math.random();
+  const v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// 100명의 문턱값 목록을 만든다
+function makeCrowd(mean, spread, leaders) {
+  const thresholds = [];
+  for (let i = 0; i < PEOPLE; i++) {
+    if (i < leaders) {
+      thresholds.push(0);                                    // 선동자는 문턱값 0명
+    } else {
+      let t = Math.round(mean + spread * randomNormal());   // 평균 근처의 무작위 값
+      t = Math.max(1, Math.min(PEOPLE - 1, t));              // 1명 ~ 99명 사이로 맞춘다
+      thresholds.push(t);
+    }
+  }
+  return thresholds;
+}
+
+// ===== 3단계: 규칙 돌리기 =====
+// 회차마다 참여자 수를 기록한다. 예: [0, 1, 3, 7, ...]
+function runModel(thresholds) {
+  const history = [0];                 // 0회차에는 아무도 참여하지 않았다
+  while (true) {
+    const now = history[history.length - 1];
+    // 규칙: 문턱값이 지금 참여자 수 이하인 사람은 모두 참여한다
+    const next = thresholds.filter(t => t <= now).length;
+    if (next === now) break;           // 새로 온 사람이 없으면 멈춘다
+    history.push(next);
+  }
+  return history;
+}
+
+// ===== 4단계: 그래프 그리기 =====
+function drawChart(history) {
+  const canvas = document.getElementById('chart');
+  const g = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, pad = 40;
+  const rounds = Math.max(history.length - 1, 5);
+
+  g.clearRect(0, 0, W, H);
+  // 축
+  g.strokeStyle = '#999';
+  g.beginPath(); g.moveTo(pad, 10); g.lineTo(pad, H - pad); g.lineTo(W - 10, H - pad); g.stroke();
+  g.fillStyle = '#555'; g.font = '13px sans-serif';
+  g.fillText('100명', 2, 16);
+  g.fillText('0', pad - 14, H - pad);
+  g.fillText('회차 →', W - 60, H - pad + 20);
+
+  // 회차별 참여자 수를 선으로 잇는다
+  g.strokeStyle = '#e11d48'; g.lineWidth = 3;
+  g.beginPath();
+  history.forEach((count, round) => {
+    const x = pad + (W - pad - 10) * round / rounds;
+    const y = (H - pad) - (H - pad - 10) * count / PEOPLE;
+    if (round === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  });
+  g.stroke();
+}
+
+// ===== 버튼과 슬라이더 연결 =====
+function showValues() {
+  document.getElementById('meanText').textContent = document.getElementById('mean').value;
+  document.getElementById('spreadText').textContent = document.getElementById('spread').value;
+  document.getElementById('leaderText').textContent = document.getElementById('leaders').value;
+}
+
+document.getElementById('runButton').onclick = function () {
+  const mean = Number(document.getElementById('mean').value);
+  const spread = Number(document.getElementById('spread').value);
+  const leaders = Number(document.getElementById('leaders').value);
+
+  const crowd = makeCrowd(mean, spread, leaders);
+  const history = runModel(crowd);
+  const final = history[history.length - 1];
+
+  document.getElementById('result').textContent =
+    (history.length - 1) + '회차에서 멈춤 · 최종 참여자 ' + final + '명';
+  drawChart(history);
+};
+
+['mean', 'spread', 'leaders'].forEach(id => document.getElementById(id).oninput = showValues);
+showValues();
+</script>
+
+<!--
+  더 해 보기
+  - 같은 조건으로 여러 번 눌러 보자. 결과가 매번 같은가? (무작위라서 조금씩 다르다)
+  - '제각각'을 10과 20으로 바꿔 각각 10번씩 실행하고, 끝까지 번진 횟수를 세어 보자.
+  - 견본처럼 "제각각 1~30을 자동으로 바꿔 보는" 버튼을 붙여 보자.
+-->
+</body>
+</html>

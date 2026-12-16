@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>수업 자료</title>
+<style>
+  body { font-family: system-ui, "Malgun Gothic", sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #222; line-height: 1.6; }
+  h1 { font-size: 1.5rem; }
+  ul { padding-left: 1.2rem; }
+  .empty { color: #888; }
+</style>
+</head>
+<body>
+<h1>수업 자료</h1>
+<ul>
+  <li><a href="threshold_simulator.html">유행은 언제 번지고, 언제 멈출까? (그라노베터의 문턱값 모형)</a></li>
+  <li><a href="threshold_minimal.html">└ 따라 만들기 최소판 (문턱값 모형, 코드 100줄 남짓)</a></li>
+  <li><a href="city_size_graph.html">서울은 왜 이렇게 클까? (공공데이터로 보는 도시 순위-규모 법칙)</a></li>
+</ul>
+</body>
+</html>
