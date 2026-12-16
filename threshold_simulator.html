@@ -183,7 +183,7 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
         <b>규칙 세 줄</b><br>
         ① 곡선이 대각선 <b>위</b>(초록 구간) → 다음 회차에 더 많아진다 → 늘어난다<br>
         ② 곡선이 대각선에 <b>닿으면</b> → 새로 올 사람이 없다 → 멈춘다(평형점)<br>
-        ③ 빨간 계단: <b>위로</b>(곡선까지 = 참여 의향 확인) → <b>옆으로</b>(대각선까지 = 그만큼이 새 참여자)
+        ③ 빨간 계단: <b>위로</b>(곡선까지 = 참여 의향 확인) → <b>옆으로</b>(대각선까지 = 그만큼이 다음 회차 참여자 수)
       </div>
       <div class="narr" id="s4narr">[한 회차씩]을 눌러 계단을 따라가 보자.</div>
       <p class="small">3단계에서 변수를 바꾸면 이 그래프도 함께 바뀐다. 위로 올라가 바꾼 뒤 다시 내려와 보자.</p>
@@ -223,6 +223,7 @@ footer{font-size:12.5px;color:var(--sub);text-align:center;margin-top:10px}
 <section id="s7">
   <span class="step">7단계</span>
   <h2>이제 너희 차례: 재현 키트에 들어갈 네 가지</h2>
+  <p class="small">코드를 따라 만들어 보려면 핵심만 남긴 <a href="threshold_minimal.html">따라 만들기 최소판</a>부터 열어 보자. 코드 안에 1~4단계 순서가 적혀 있다.</p>
   <p>지금 본 페이지가 '재현 키트'의 예다. 너희 모둠도 자기 챕터에서 물리학자가 한 탐구 하나를 골라 이런 것을 만든다. 시뮬레이션이 아니라 공공데이터 그래프여도 된다.</p>
   <div class="make">
     <div><b>① 규칙</b>모형의 핵심 규칙을 한두 줄로<br><span class="small">예: 참여자 수 ≥ 문턱값이면 참여</span></div>
@@ -279,7 +280,7 @@ function drawCrowd(c,thr,cur){
   c.setAttribute('height',Math.round(rows*Math.min(c.clientWidth/cols*0.95,60)));
   const [g,w,h]=cv(c);const cw=w/cols,ch=h/rows;
   for(let i=0;i<N;i++){const x=(i%cols)*cw,y=Math.floor(i/cols)*ch;const on=i<cur;
-    g.fillStyle=on?RED:'#e2e8f0';g.beginPath();g.roundRect(x+3,y+3,cw-6,ch-6,8);g.fill();
+    g.fillStyle=on?RED:'#e2e8f0';g.beginPath();if(g.roundRect)g.roundRect(x+3,y+3,cw-6,ch-6,8);else g.rect(x+3,y+3,cw-6,ch-6);g.fill(); // 옛 브라우저는 roundRect가 없어 네모로 그린다
     g.fillStyle=on?'#fff':'#475569';g.font=`700 ${Math.min(15,cw/2.6)}px 맑은 고딕`;g.textAlign='center';g.textBaseline='middle';g.fillText(thr[i],x+cw/2,y+ch/2);}
 }
 /* ---------- 공통: 회차 선그래프 ---------- */
@@ -363,7 +364,7 @@ function s4draw(){
   drawGran($('c4'),p3,h3,k4,zoom);
   if(k4===0){$('s4narr').textContent='[한 회차씩]을 눌러 계단을 따라가 보자. (지금 집단: 3단계에서 정한 조건)'+(zoom<100?' · 참여가 적어 0~30명 부분을 확대해 보여 준다.':'');return;}
   if(k4>=h3.length){const p=h3[h3.length-1];$('s4narr').innerHTML=`<b>멈춤.</b> ${p}명이 참여 중일 때 참여 의향도 ${F(p3,p)}명이다. 곡선이 대각선에 닿았다(평형점). <b>최종 ${p}명</b>`;return;}
-  const a=h3[k4-1],b=h3[k4];$('s4narr').innerHTML=`${k4}회차: 지금 <b>${a}명</b> 참여 중 → <b>위로</b> 곡선까지 가면 참여 의향 <b>${b}명</b> → <b>옆으로</b> 대각선까지 가면 이것이 새 참여자 수 <b>${b}명</b>`;
+  const a=h3[k4-1],b=h3[k4];$('s4narr').innerHTML=`${k4}회차: 지금 <b>${a}명</b> 참여 중 → <b>위로</b> 곡선까지 가면 참여 의향 <b>${b}명</b> → <b>옆으로</b> 대각선까지 가면 이것이 다음 회차 참여자 수 <b>${b}명</b> (새로 온 사람 ${b-a}명)`;
 }
 $('s4step').onclick=()=>{if(k4<h3.length)k4++;s4draw();};
 $('s4reset').onclick=()=>{k4=0;s4draw();};
